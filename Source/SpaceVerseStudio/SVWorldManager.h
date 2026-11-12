@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include "CoreMinimal.h"
@@ -22,7 +21,7 @@ protected:
 
 private:
     UPROPERTY()
-    TArray<TObjectPtr<ASVSpacecraftActor>> SpacecraftActors;
+    TMap<FString, TObjectPtr<ASVSpacecraftActor>> SpacecraftByEntityId;
 
     UPROPERTY()
     TObjectPtr<USVSimulationSubsystem> SimulationSubsystem;

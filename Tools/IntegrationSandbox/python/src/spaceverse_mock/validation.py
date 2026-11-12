@@ -48,7 +48,7 @@ def validate_snapshot(snapshot: pb.StateSnapshot) -> None:
         raise ValueError("snapshot contains a non-finite numeric value")
     if snapshot.simulation_time.elapsed_seconds < 0.0:
         raise ValueError("elapsed_seconds must be non-negative")
-    if snapshot.simulation_time.HasField("epoch_julian_date"):
+    if snapshot.simulation_time.epoch_julian_date_is_set:
         if not math.isfinite(snapshot.simulation_time.epoch_julian_date):
             raise ValueError("epoch_julian_date must be finite when present")
         if snapshot.simulation_time.time_scale == pb.TIME_SCALE_UNSPECIFIED:

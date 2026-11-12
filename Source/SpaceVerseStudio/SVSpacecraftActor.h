@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include "CoreMinimal.h"
@@ -16,6 +15,10 @@ public:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Spacecraft")
     TObjectPtr<UStaticMeshComponent> SpacecraftMesh;
+
+    // Set this per placed spacecraft instance: terra-001, demo-sat-002, etc.
+    UPROPERTY(EditInstanceOnly, BlueprintReadWrite, Category = "Spacecraft|Telemetry")
+    FString TelemetryEntityId;
 
     UFUNCTION(BlueprintCallable, Category = "Spacecraft")
     void UpdateTelemetryState(const FSVSimulationState& NewState);

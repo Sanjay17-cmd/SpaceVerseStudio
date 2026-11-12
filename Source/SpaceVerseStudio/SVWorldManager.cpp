@@ -1,4 +1,3 @@
-
 #include "SVWorldManager.h"
 #include "SVSpacecraftActor.h"
 #include "EngineUtils.h"
@@ -14,34 +13,54 @@ void ASVWorldManager::BeginPlay()
 
     if (!GetGameInstance())
     {
-        UE_LOG(LogTemp, Error, TEXT("GameInstance unavailable"));
+        UE_LOG(LogTemp, Error, TEXT("WorldManager: GameInstance unavailable."));
         return;
     }
 
-    SimulationSubsystem =
-        GetGameInstance()->GetSubsystem<USVSimulationSubsystem>();
-
+    SimulationSubsystem = GetGameInstance()->GetSubsystem<USVSimulationSubsystem>();
     if (!SimulationSubsystem)
     {
-        UE_LOG(LogTemp, Error, TEXT("SimulationSubsystem unavailable"));
+        UE_LOG(LogTemp, Error, TEXT("WorldManager: SimulationSubsystem unavailable."));
         return;
     }
 
+    SpacecraftByEntityId.Empty();
     for (TActorIterator<ASVSpacecraftActor> It(GetWorld()); It; ++It)
     {
-        SpacecraftActors.Add(*It);
+        ASVSpacecraftActor* Spacecraft = *It;
+        if (!IsValid(Spacecraft))
+        {
+            continue;
+        }
+
+        const FString Id = Spacecraft->TelemetryEntityId.TrimStartAndEnd();
+        if (Id.IsEmpty())
+        {
+            UE_LOG(LogTemp, Warning,
+                TEXT("WorldManager: %s has no TelemetryEntityId; it will not receive telemetry."),
+                *GetNameSafe(Spacecraft));
+            continue;
+        }
+
+        if (SpacecraftByEntityId.Contains(Id))
+        {
+            UE_LOG(LogTemp, Error, TEXT("WorldManager: Duplicate TelemetryEntityId '%s'."), *Id);
+            continue;
+        }
+
+        SpacecraftByEntityId.Add(Id, Spacecraft);
+        UE_LOG(LogTemp, Display, TEXT("WorldManager: mapped %s -> %s."),
+            *Id, *GetNameSafe(Spacecraft));
     }
 
     SimulationSubsystem->OnStateUpdated.AddDynamic(
         this, &ASVWorldManager::HandleSimulationStateUpdated);
 
-    UE_LOG(LogTemp, Display,
-        TEXT("World Manager initialized. Spacecraft: %d"),
-        SpacecraftActors.Num());
+    UE_LOG(LogTemp, Display, TEXT("WorldManager initialized. Mapped spacecraft: %d"),
+        SpacecraftByEntityId.Num());
 }
 
-void ASVWorldManager::EndPlay(
-    const EEndPlayReason::Type EndPlayReason)
+void ASVWorldManager::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
     if (SimulationSubsystem)
     {
@@ -49,17 +68,23 @@ void ASVWorldManager::EndPlay(
             this, &ASVWorldManager::HandleSimulationStateUpdated);
     }
 
+    SpacecraftByEntityId.Empty();
     Super::EndPlay(EndPlayReason);
 }
 
-void ASVWorldManager::HandleSimulationStateUpdated(
-    FSVSimulationState NewState)
+void ASVWorldManager::HandleSimulationStateUpdated(FSVSimulationState NewState)
 {
-    for (ASVSpacecraftActor* Spacecraft : SpacecraftActors)
+    if (TObjectPtr<ASVSpacecraftActor>* Found = SpacecraftByEntityId.Find(NewState.EntityId))
     {
-        if (IsValid(Spacecraft))
+        if (IsValid(Found->Get()))
         {
-            Spacecraft->UpdateTelemetryState(NewState);
+            Found->Get()->UpdateTelemetryState(NewState);
         }
+    }
+    else
+    {
+        UE_LOG(LogTemp, Verbose,
+            TEXT("WorldManager: no placed spacecraft mapped for entity '%s'."),
+            *NewState.EntityId);
     }
 }

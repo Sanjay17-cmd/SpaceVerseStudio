@@ -84,7 +84,8 @@ message SimulationTime {
   TimeScale time_scale = 2;
   // Optional Julian Date of the run epoch, expressed in time_scale. Only set
   // when the producer has a well-defined absolute epoch.
-  optional double epoch_julian_date = 3;
+  double epoch_julian_date = 3;
+  bool epoch_julian_date_is_set = 4;
 }
 
 message StreamStateRequest {

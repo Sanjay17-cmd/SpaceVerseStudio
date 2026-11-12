@@ -1,4 +1,24 @@
 #include "SVCoordinateAdapter.h"
-FVector USVCoordinateAdapter::ToUnrealPos(const FVector& SimPosKm) {
-	return FVector(SimPosKm.X * 100000.0, -SimPosKm.Y * 100000.0, SimPosKm.Z * 100000.0);
+
+namespace
+{
+    // Scene-only compression. The authoritative telemetry remains in km.
+    constexpr double SceneCentimetersPerKilometer = 1.0;
+}
+
+FVector USVCoordinateAdapter::ToUnrealPos(const FVector& SimPosKm)
+{
+    // RH Z-up -> UE LH Z-up: reflect Y.
+    return FVector(
+        SimPosKm.X * SceneCentimetersPerKilometer,
+        -SimPosKm.Y * SceneCentimetersPerKilometer,
+        SimPosKm.Z * SceneCentimetersPerKilometer);
+}
+
+FQuat USVCoordinateAdapter::ToUnrealAttitude(const FQuat& SimAttitude)
+{
+    // Quaternion vector part is an axial vector under the handedness reflection.
+    FQuat Result(-SimAttitude.X, SimAttitude.Y, -SimAttitude.Z, SimAttitude.W);
+    Result.Normalize();
+    return Result;
 }

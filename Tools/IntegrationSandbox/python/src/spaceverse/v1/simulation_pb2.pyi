@@ -104,14 +104,16 @@ class Quaterniond(_message.Message):
     def __init__(self, x: _Optional[float] = ..., y: _Optional[float] = ..., z: _Optional[float] = ..., w: _Optional[float] = ...) -> None: ...
 
 class SimulationTime(_message.Message):
-    __slots__ = ("elapsed_seconds", "time_scale", "epoch_julian_date")
+    __slots__ = ("elapsed_seconds", "time_scale", "epoch_julian_date", "epoch_julian_date_is_set")
     ELAPSED_SECONDS_FIELD_NUMBER: _ClassVar[int]
     TIME_SCALE_FIELD_NUMBER: _ClassVar[int]
     EPOCH_JULIAN_DATE_FIELD_NUMBER: _ClassVar[int]
+    EPOCH_JULIAN_DATE_IS_SET_FIELD_NUMBER: _ClassVar[int]
     elapsed_seconds: float
     time_scale: TimeScale
     epoch_julian_date: float
-    def __init__(self, elapsed_seconds: _Optional[float] = ..., time_scale: _Optional[_Union[TimeScale, str]] = ..., epoch_julian_date: _Optional[float] = ...) -> None: ...
+    epoch_julian_date_is_set: bool
+    def __init__(self, elapsed_seconds: _Optional[float] = ..., time_scale: _Optional[_Union[TimeScale, str]] = ..., epoch_julian_date: _Optional[float] = ..., epoch_julian_date_is_set: _Optional[bool] = ...) -> None: ...
 
 class StreamStateRequest(_message.Message):
     __slots__ = ("run_id", "entity_ids", "max_updates", "interval_ms", "client_name")
