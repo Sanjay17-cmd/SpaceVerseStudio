@@ -6,7 +6,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
-$Python = Join-Path $PSScriptRoot '.venv\Scripts\python.exe'
+$Python = if ($env:SV_PYTHON) { $env:SV_PYTHON } else { Join-Path $PSScriptRoot '.venv\Scripts\python.exe' }
 if (-not (Test-Path $Python)) { throw 'Run .\setup.ps1 first.' }
 $env:PYTHONPATH = (Join-Path $PSScriptRoot 'src')
 & $Python -m spaceverse_mock.client --target $Target --entity-id $EntityId --count $Count --interval-ms $IntervalMs

@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path -Parent $PSScriptRoot)
-$Python = Join-Path (Get-Location) '.venv\Scripts\python.exe'
+$Python = if ($env:SV_PYTHON) { $env:SV_PYTHON } else { Join-Path $PSScriptRoot '..\.venv\Scripts\python.exe' }
 if (-not (Test-Path $Python)) { throw 'Virtual environment not found. Run .\setup.ps1 first.' }
 & $Python -m grpc_tools.protoc `
   -I ..\proto `
